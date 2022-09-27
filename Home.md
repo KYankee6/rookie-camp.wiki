@@ -30,8 +30,8 @@ Action의 이름은 `Docker`입니다.
     * self-hosted server에 Spring boot instance 배포
 
 ## 2-1. CI/CD 프로세스 설명
-### 1. job: build,
-#### 1-1. 실행 될 트리거 설정:  
+### 1. job: build
+#### 1-1. 실행 될 트리거 설정  
 master 브랜치에 push/PR이 온다면, CI/CD 파이프라인 `Docker`를 실행합니다.
 
 ```yaml
@@ -45,7 +45,7 @@ on:
 ```  
 
 
-#### 1-2. env 설정: 
+#### 1-2. env 설정 
 환경 변수 설정을 이용해 편리하게 `yaml`파일을 작성합니다.
 ```yaml
     - REGISTRY: ghcr.io
@@ -53,7 +53,7 @@ on:
 ```  
 
 
-#### 1-3. build 스코프:
+#### 1-3. build 스코프
 어떤 환경에서 해당 명령이 실행될 것인지와 그에 수반한 환경을 설정합니다.
 빌드/이미지 배포는 Github Action의 인스턴스(최신 리눅스)를 사용하여 빌드합니다.
 ```yaml
@@ -68,7 +68,7 @@ jobs:
       id-token: write
 ```
 
-#### 1-4. 환경 변수 변경:
+#### 1-4. 환경 변수 변경
 가장 먼저 실행하는 명령어는 환경 변수를 수정하는 것입니다. (이유는 후술)
 ```yaml
 steps:
@@ -84,7 +84,7 @@ steps:
 > 이를 해결하기 위해, 이름을 모두 소문자로 바꿔주는 작업입니다.  
 >(이 또한 도커 이미지 이름을 "ghcr.io/kyankee6/rookie-camp"로 하여 헷갈림이 적게 하기 위함입니다.")
 
-#### 1-5. 체크아웃 레포지토리, 캐쉬 레이어:
+#### 1-5. 체크아웃 레포지토리, 캐쉬 레이어
 현재 레포지토리("github.com/KYankee6/rookie-camp.git")를 체크아웃하고, 캐쉬에 저장합니다.
 ```yaml
  - name: Checkout repository
@@ -108,14 +108,14 @@ steps:
 > 저희 조는 CI/CD나 DevOps에 대한 경험이 전무하여 `cosign`툴 사용 중 일어나는 에러를 처리하지 못하고 있습니다.   
 > 일단 모든 이미지에 사인은하고, 올리고 있으나 사용하진 않습니다.
 
-#### 1-7. buildx 설치:
+#### 1-7. buildx 설치
 `buildx`는 여러 플랫폼(ex _linux/amd64, linux/arm64, linux/ppc64le, linux/s390x_)에서 사용 가능한 빌드 툴입니다.  
 이를 이용하여 도커 이미지를 빌드, 푸시할 수 있습니다.
 ```yaml
     - name: Setup Docker buildx
         uses: docker/setup-buildx-action@79abd3f86f79a9d68a23c75a09a9a85889262adf
 ```
-#### 1-8. Docker Registry 로그인:
+#### 1-8. Docker Registry 로그인
 `Docker Registry`에 로그인하여 도커 이미지 push할 준비합니다.  
 위에 설명했읏이 레지스트리는 `ghcr.io`에 push합니다.
 
@@ -131,7 +131,7 @@ steps:
           password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-#### 1-9. Docker metadata 추출:
+#### 1-9. Docker metadata 추출
 도커 이미지 태그에 필요한 태그, 라벨 등을 추출합니다.  
 추후 푸쉬에 `빌더`, `라벨`에 사용됩니다.
 
@@ -145,7 +145,7 @@ steps:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 ```
 
-#### 1-10. Docker 이미지 빌드, 푸쉬:
+#### 1-10. Docker 이미지 빌드, 푸쉬
 도커 이미지를 빌드하고, 푸쉬합니다.
 ```yaml
 # Build and push Docker image with Buildx (don't push on PR)
@@ -204,8 +204,8 @@ ENTRYPOINT ["java", "-jar","app.war"]
 
 이로써 `build` job이 끝납니다.
 
-### 2. deploy:  
-#### 2-1. 배포 환경 설정:  
+### 2. job: deploy  
+#### 2-1. 배포 환경 설정  
    배포 환경은 `self-hosted` 환경에서 진행됩니다.  
    이를 위해 배정받은 KT instance를 github 설정하였습니다.  
    또한, `tmux`를 이용하여 Github Action 리스너를 만들어 두었습니다.
