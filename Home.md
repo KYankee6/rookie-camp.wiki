@@ -1,26 +1,26 @@
-## 2022-3사번 루키캠프  
+## 2022-3사번 루키캠프
 ## **5조 좋아혜조** 기술 위키
 
 ----
 
 # 1. VCS(Version Control System)
-기본적으로 Git(Github)을 이용하여 형상관리 합니다. 
-## 1-1. Commit Message 
+기본적으로 Git(Github)을 이용하여 형상관리 합니다.
+## 1-1. Commit Message
 협업에 용이하도록, 커밋 메시지는 [커밋 메시지 컨벤션](https://www.conventionalcommits.org/en/v1.0.0/)을 따르려고 노력하나,  
 현재는 type과 간단한 description만 작성하고 있습니다.  
-추가 협의를 통하여 우리 프로젝트에 맞는 커밋 메시지 범위를 찾을 예정입니다.  
+추가 협의를 통하여 우리 프로젝트에 맞는 커밋 메시지 범위를 찾을 예정입니다.
 
 ## 1-2. Git Branch 전략
 Git Branch 전략엔 대표적으로 `Git Flow`, `Github Flow`, `Gitlab Flow`가 있습니다.  
 5조는 `Github Flow` 전략을 채택하였으며, 조금의 변형을 주어 우리에 맞게 사용하고 있습니다.  
 그 중에서도 변하지 않는 것은 CI/CD(Github Action)을 통해, `master` 브랜치는 항상 바로 배포할 수 있도록 합니다.  
-만약 기능을 추가/수정/삭제 해야한다면, **새로운 브랜치**를 만들고, `PR`을 이용해 간단히 리뷰하고, `master`에 Merge합니다. 
- 
+만약 기능을 추가/수정/삭제 해야한다면, **새로운 브랜치**를 만들고, `PR`을 이용해 간단히 리뷰하고, `master`에 Merge합니다.
+
 > [Git Branch 전략 참고 블로그](https://ujuc.github.io/2015/12/16/git-flow-github-flow-gitlab-flow/)
 
 # 2. CI/CD (w/ Github Action)
 5조는 CI/CD를 통하여 지속적으로 통합/배포하고 있습니다.  
-Action의 이름은 `Docker`입니다.  
+Action의 이름은 `Docker`입니다.
 - master 브랜치에 push/pr시에 빌드/배포
 - 빌드와 도커 이미지 배포는 Github Action 인스턴스를 사용
 - 조금 빠른 빌드를 위해 캐쉬를 사용 (Github Action:cache@v3, Cache docker layers)
@@ -29,10 +29,10 @@ Action의 이름은 `Docker`입니다.
     * 도커 이미지 배포
     * self-hosted server에 Spring boot instance 배포
 
-## 2-1. CI/CD 프로세스 설명 
-### 1. job: build,   
-    1-1. 실행 될 트리거 설정:  
-master 브랜치에 push/PR이 온다면, CI/CD 파이프라인 `Docker`를 실행합니다.  
+## 2-1. CI/CD 프로세스 설명
+### 1. job: build,
+#### 1-1. 실행 될 트리거 설정:  
+master 브랜치에 push/PR이 온다면, CI/CD 파이프라인 `Docker`를 실행합니다.
 
 ```yaml
 on:
@@ -45,7 +45,7 @@ on:
 ```  
 
 
-    1-2. env 설정: 
+#### 1-2. env 설정: 
 환경 변수 설정을 이용해 편리하게 `yaml`파일을 작성합니다.
 ```yaml
     - REGISTRY: ghcr.io
@@ -53,9 +53,9 @@ on:
 ```  
 
 
-    1-3. build 스코프:
+#### 1-3. build 스코프:
 어떤 환경에서 해당 명령이 실행될 것인지와 그에 수반한 환경을 설정합니다.
-빌드/이미지 배포는 Github Action의 인스턴스(최신 리눅스)를 사용하여 빌드합니다.  
+빌드/이미지 배포는 Github Action의 인스턴스(최신 리눅스)를 사용하여 빌드합니다.
 ```yaml
 jobs:
   build:
@@ -68,7 +68,7 @@ jobs:
       id-token: write
 ```
 
-    1-4. 환경 변수 변경:
+#### 1-4. 환경 변수 변경:
 가장 먼저 실행하는 명령어는 환경 변수를 수정하는 것입니다. (이유는 후술)
 ```yaml
 steps:
@@ -82,9 +82,9 @@ steps:
 > 아쉽게도 환경 변수를 그대로 사용한다면, Docker pull 명령어에 오류가 발생됩니다.  
 > 원인은 [도커 레포지토리 이름 명명 규칙](https://docs.docker.com/docker-hub/repos/#:~:text=The%20repository%20name%20needs%20to%20be%20unique%20in%20that%20namespace%2C%20can%20be%20two%20to%20255%20characters%2C%20and%20can%20only%20contain%20lowercase%20letters%2C%20numbers%2C%20hyphens%20(%2D)%2C%20and%20underscores%20(_).) 때문입니다.  
 > 이를 해결하기 위해, 이름을 모두 소문자로 바꿔주는 작업입니다.  
->(이 또한 도커 이미지 이름을 "ghcr.io/kyankee6/rookie-camp"로 하여 헷갈림이 적게 하기 위함입니다.")  
+>(이 또한 도커 이미지 이름을 "ghcr.io/kyankee6/rookie-camp"로 하여 헷갈림이 적게 하기 위함입니다.")
 
-    1-5. 체크아웃 레포지토리, 캐쉬 레이어:
+#### 1-5. 체크아웃 레포지토리, 캐쉬 레이어:
 현재 레포지토리("github.com/KYankee6/rookie-camp.git")를 체크아웃하고, 캐쉬에 저장합니다.
 ```yaml
  - name: Checkout repository
@@ -93,11 +93,11 @@ steps:
         uses: actions/cache@v3
 ```
 > 현재 캐쉬 태그를 저장하고 있지만 빌드 속도에 큰 차이는 못느끼고 있습니다.  
-> 다만 이 액션에 소모되는 시간이 5분가량이기에 더 빠르게 빌드하고 싶지만, 먼저 프로젝트 완성에 조금 더 초첨을 두는 중입니다.  
+> 다만 이 액션에 소모되는 시간이 5분가량이기에 더 빠르게 빌드하고 싶지만, 먼저 프로젝트 완성에 조금 더 초첨을 두는 중입니다.
 
-    1-6. cosign 설치
+#### 1-6. cosign 설치
 `cosign`은 늘어나는 도커 이미지와 혹여 취약한 환경에 대비한 툴입니다.  
-태그에 사인하고, 이를 이용하기 위하여 유저에게 `비밀번호`를 입력하도록 합니다.  
+태그에 사인하고, 이를 이용하기 위하여 유저에게 `비밀번호`를 입력하도록 합니다.
 ```yaml
   - name: Install cosign
         if: github.event_name != 'pull_request'
@@ -106,18 +106,18 @@ steps:
           cosign-release: 'v1.9.0'
 ```
 > 저희 조는 CI/CD나 DevOps에 대한 경험이 전무하여 `cosign`툴 사용 중 일어나는 에러를 처리하지 못하고 있습니다.   
-> 일단 모든 이미지에 사인은하고, 올리고 있으나 사용하진 않습니다.  
+> 일단 모든 이미지에 사인은하고, 올리고 있으나 사용하진 않습니다.
 
-    1-7. buildx 설치:
+#### 1-7. buildx 설치:
 `buildx`는 여러 플랫폼(ex _linux/amd64, linux/arm64, linux/ppc64le, linux/s390x_)에서 사용 가능한 빌드 툴입니다.  
-이를 이용하여 도커 이미지를 빌드, 푸시할 수 있습니다.  
+이를 이용하여 도커 이미지를 빌드, 푸시할 수 있습니다.
 ```yaml
     - name: Setup Docker buildx
         uses: docker/setup-buildx-action@79abd3f86f79a9d68a23c75a09a9a85889262adf
 ```
-    1-8. Docker Registry 로그인:
+#### 1-8. Docker Registry 로그인:
 `Docker Registry`에 로그인하여 도커 이미지 push할 준비합니다.  
-위에 설명했읏이 레지스트리는 `ghcr.io`에 push합니다.  
+위에 설명했읏이 레지스트리는 `ghcr.io`에 push합니다.
 
 ```yaml
  # Login against a Docker registry except on PR
@@ -131,9 +131,9 @@ steps:
           password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-    1-9. Docker metadata 추출:
+#### 1-9. Docker metadata 추출:
 도커 이미지 태그에 필요한 태그, 라벨 등을 추출합니다.  
-추후 푸쉬에 `빌더`, `라벨`에 사용됩니다.  
+추후 푸쉬에 `빌더`, `라벨`에 사용됩니다.
 
 ```yaml
  # Extract metadata (tags, labels) for Docker
@@ -145,7 +145,7 @@ steps:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 ```
 
-    1-10. Docker 이미지 빌드, 푸쉬:
+#### 1-10. Docker 이미지 빌드, 푸쉬:
 도커 이미지를 빌드하고, 푸쉬합니다.
 ```yaml
 # Build and push Docker image with Buildx (don't push on PR)
@@ -162,8 +162,8 @@ steps:
 ```
 
 도커 이미지 빌드에 사용되는 설정은 `Dockerfile`에 존재합니다.
-1. maven builder를 설정하고, 도커 컨테이너에 소스와 maven 빌드 설정 파일을 옮깁니다.  
-2. mvn package 명령을 통해 빌드하고 `.war`파일을 옮깁니다.  
+1. maven builder를 설정하고, 도커 컨테이너에 소스와 maven 빌드 설정 파일을 옮깁니다.
+2. mvn package 명령을 통해 빌드하고 `.war`파일을 옮깁니다.
 3. 빌드 인자로 `port`를 받습니다. 이를 `expose`시켜 컨테이너 외부 접속을 가능하도록 합니다.
 4. 지역 설정이후 `Entrypoint`를 통해 실행시킵니다.
 
@@ -202,26 +202,26 @@ ENV JAVA_OPTS="${JAVA_OPTS} -XX:+UseG1GC -XX:+UnlockDiagnosticVMOptions -XX:+G1S
 ENTRYPOINT ["java", "-jar","app.war"]
 ```
 
-이로써 `build` job이 끝납니다.  
+이로써 `build` job이 끝납니다.
 
 2. deploy:  
-    2-1. 배포 환경 설정:  
-배포 환경은 `self-hosted` 환경에서 진행됩니다.  
-이를 위해 배정받은 KT instance를 github 설정하였습니다.  
-또한, `tmux`를 이용하여 Github Action 리스너를 만들어 두었습니다.  
+#### 2-1. 배포 환경 설정:  
+   배포 환경은 `self-hosted` 환경에서 진행됩니다.  
+   이를 위해 배정받은 KT instance를 github 설정하였습니다.  
+   또한, `tmux`를 이용하여 Github Action 리스너를 만들어 두었습니다.
 ```yaml
  needs: build
     name: Deploy
     runs-on: self-hosted
 ```
 
-    2-2. 환경 변수 설정(상동)  
-    2-3. Docker Registry 로그인(상동)  
-    2-4. selft-hosted 서버에 spring-boot instance 배포  
+#### 2-2. 환경 변수 설정(상동)  
+#### 2-3. Docker Registry 로그인(상동)  
+#### 2-4. selft-hosted 서버에 spring-boot instance 배포  
 먼저 현재 도커에서 `spring` 인 컨테이너/이미지를 모두 멈추고 삭제합니다.  
 이후 `build`단계에서 배포된 이미지를 받아옵니다.  
 이후 `springboot-instance` 이름으로 백그라운드 실행합니다.  
-외부에 열린 포트는 github 설정에 비밀로 담아두었고, 내부의 스프링 부트 포트인 8081로 연결됩니다.  
+외부에 열린 포트는 github 설정에 비밀로 담아두었고, 내부의 스프링 부트 포트인 8081로 연결됩니다.
 
 ```yaml
      - name: Docker deploy self- hosted server
@@ -233,35 +233,4 @@ ENTRYPOINT ["java", "-jar","app.war"]
 
 이로써 빌드 작업도 마무리 되었습니다.  
 CI/CD를 통하여 반복적이고 시간소모적인 빌드/배포시간을 아껴 생산성을 높일 수 있습니다.  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
