@@ -204,7 +204,7 @@ ENTRYPOINT ["java", "-jar","app.war"]
 
 이로써 `build` job이 끝납니다.
 
-2. deploy:  
+### 2. deploy:  
 #### 2-1. 배포 환경 설정:  
    배포 환경은 `self-hosted` 환경에서 진행됩니다.  
    이를 위해 배정받은 KT instance를 github 설정하였습니다.  
