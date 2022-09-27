@@ -1,7 +1,8 @@
-## Welcome to the rookie-camp wiki!  
 ## 2022-3사번 루키캠프  
-# **5조 좋아혜조** 기술 위키
+## **5조 좋아혜조** 기술 위키
+
 ----
+
 # 1. VCS(Version Control System)
 기본적으로 Git(Github)을 이용하여 형상관리 합니다. 
 ## 1-1. Commit Message 
