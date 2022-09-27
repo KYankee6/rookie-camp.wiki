@@ -1,6 +1,7 @@
-Welcome to the rookie-camp wiki!
-2022-3사번 루키캠프 5조 좋아혜조 기술 위키입니다.
-
+## Welcome to the rookie-camp wiki!  
+## 2022-3사번 루키캠프  
+# **5조 좋아혜조** 기술 위키
+----
 # 1. VCS(Version Control System)
 기본적으로 Git(Github)을 이용하여 형상관리 합니다. 
 ## 1-1. Commit Message 
@@ -9,10 +10,10 @@ Welcome to the rookie-camp wiki!
 추가 협의를 통하여 우리 프로젝트에 맞는 커밋 메시지 범위를 찾을 예정입니다.  
 
 ## 1-2. Git Branch 전략
-Git Branch 전략엔 대표적으로 Git Flow, Github Flow, Gitlab Flow가 있습니다.  
-5조는 Github Flow 전략을 채택하였으며, 조금의 변형을 주어 우리에 맞게 사용하고 있습니다.  
-그 중에서도 변하지 않는 것은 CI/CD(Github Action)을 통해, master 브랜치는 항상 바로 배포할 수 있도록 합니다.  
-만약 기능을 추가/수정/삭제 해야한다면, **새로운 브랜치**를 만들고, `PR`을 이용해 간단히 리뷰하고, master에 Merge합니다. 
+Git Branch 전략엔 대표적으로 `Git Flow`, `Github Flow`, `Gitlab Flow`가 있습니다.  
+5조는 `Github Flow` 전략을 채택하였으며, 조금의 변형을 주어 우리에 맞게 사용하고 있습니다.  
+그 중에서도 변하지 않는 것은 CI/CD(Github Action)을 통해, `master` 브랜치는 항상 바로 배포할 수 있도록 합니다.  
+만약 기능을 추가/수정/삭제 해야한다면, **새로운 브랜치**를 만들고, `PR`을 이용해 간단히 리뷰하고, `master`에 Merge합니다. 
  
 > [Git Branch 전략 참고 블로그](https://ujuc.github.io/2015/12/16/git-flow-github-flow-gitlab-flow/)
 
@@ -28,9 +29,9 @@ Action의 이름은 `Docker`입니다.
     * self-hosted server에 Spring boot instance 배포
 
 ## 2-1. CI/CD 프로세스 설명 
-1. job: build,   
+### 1. job: build,   
     1-1. 실행 될 트리거 설정:  
-master 브랜치에 push/PR이 온다면, CI/CD 파이프라인 `Docker`를 실행합니다.
+master 브랜치에 push/PR이 온다면, CI/CD 파이프라인 `Docker`를 실행합니다.  
 
 ```yaml
 on:
@@ -40,14 +41,16 @@ on:
     tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ "master" ]
-````
+```  
+
 
     1-2. env 설정: 
 환경 변수 설정을 이용해 편리하게 `yaml`파일을 작성합니다.
 ```yaml
     - REGISTRY: ghcr.io
     - IMAGE_NAME: ${{github.repository}}
-```
+```  
+
 
     1-3. build 스코프:
 어떤 환경에서 해당 명령이 실행될 것인지와 그에 수반한 환경을 설정합니다.
@@ -198,26 +201,26 @@ ENV JAVA_OPTS="${JAVA_OPTS} -XX:+UseG1GC -XX:+UnlockDiagnosticVMOptions -XX:+G1S
 ENTRYPOINT ["java", "-jar","app.war"]
 ```
 
-이로써 `build` job이 끝납니다.
+이로써 `build` job이 끝납니다.  
 
-2. deploy:
-    2-1. 배포 환경 설정:
-배포 환경은 `self-hosted` 환경에서 진행됩니다.
-이를 위해 배정받은 KT instance를 github 설정하였습니다.
-또한, `tmux`를 이용하여 Github Action 리스너를 만들어 두었습니다.
+2. deploy:  
+    2-1. 배포 환경 설정:  
+배포 환경은 `self-hosted` 환경에서 진행됩니다.  
+이를 위해 배정받은 KT instance를 github 설정하였습니다.  
+또한, `tmux`를 이용하여 Github Action 리스너를 만들어 두었습니다.  
 ```yaml
  needs: build
     name: Deploy
     runs-on: self-hosted
 ```
 
-    2-2. 환경 변수 설정(상동)
-    2-3. Docker Registry 로그인(상동)
-    2-4. selft-hosted 서버에 spring-boot instance 배푀
-먼저 현재 도커에서 `spring` 인 컨테이너/이미지를 모두 멈추고 삭제합니다.
-이후 `build`단계에서 배포된 이미지를 받아옵니다.
-이후 `springboot-instance` 이름으로 백그라운드 실행합니다.
-외부에 열린 포트는 github 설정에 비밀로 담아두었고, 내부의 스프링 부트 포트인 8081로 연결됩니다.
+    2-2. 환경 변수 설정(상동)  
+    2-3. Docker Registry 로그인(상동)  
+    2-4. selft-hosted 서버에 spring-boot instance 배포  
+먼저 현재 도커에서 `spring` 인 컨테이너/이미지를 모두 멈추고 삭제합니다.  
+이후 `build`단계에서 배포된 이미지를 받아옵니다.  
+이후 `springboot-instance` 이름으로 백그라운드 실행합니다.  
+외부에 열린 포트는 github 설정에 비밀로 담아두었고, 내부의 스프링 부트 포트인 8081로 연결됩니다.  
 
 ```yaml
      - name: Docker deploy self- hosted server
@@ -227,8 +230,8 @@ ENTRYPOINT ["java", "-jar","app.war"]
            docker run -d -p ${{secrets.PORT}}:8081 --name springboot-instance --restart always ${{env.REGISTRY}}/${{ env.IMAGE_REPOSITORY }}:${{ env.IMAGE_TAG }}
 ```     
 
-이로써 빌드 작업도 마무리 되었습니다.
-CI/CD를 통하여 반복적이고 시간소모적인 빌드/배포시간을 아껴 생산성을 높일 수 있습니다.
+이로써 빌드 작업도 마무리 되었습니다.  
+CI/CD를 통하여 반복적이고 시간소모적인 빌드/배포시간을 아껴 생산성을 높일 수 있습니다.  
 
 
 
