@@ -245,3 +245,28 @@ FE 개발 과정에서 변경된 사항을 기록합니다.
 기존에 서비스별 페이지와 업종별 페이지가 있었으나, 서비스별 페이지를 삭제하고 서비스별 태그를 업종별 페이지에 추가함으로써 상품 이동 경로를 줄이고 탐색을 용이하게 합니다.
 
 ![image](https://user-images.githubusercontent.com/77955993/192981883-80f31084-a9fe-4f88-89c2-d7501a07f2d3.png)
+
+# 4. BE 개발 과정
+BE 개발 과정을 정리합니다.
+
+## 4-1. Database ERD
+<img src="https://user-images.githubusercontent.com/48480825/193956622-c6ee2533-d92d-4676-b35a-d2136455e4b8.png" width="600" height="600">
+
+
+## 4-2. API
+#### 4-1 product 정보 리스트화
+```
+/api/v1/product
+```
+#### 4-2 hashtag 리스트화
+```
+/api/v1/hashtag
+```
+![image](https://user-images.githubusercontent.com/48480825/193970923-ab6e3b34-52a8-4943-8e96-1b5dcffbc27a.png)
+
+
+#### 4-4 hashtaglist category만 리스트화
+```
+/api/v1/index?servId=1&entSize=1
+```
+![image](https://user-images.githubusercontent.com/48480825/193969698-025f456e-7a17-4b27-994d-c3bf897a7424.png)
