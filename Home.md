@@ -262,11 +262,11 @@ BE 개발 과정을 정리합니다.
 ```
 /api/v1/hashtag
 ```
-![image](https://user-images.githubusercontent.com/48480825/193970923-ab6e3b34-52a8-4943-8e96-1b5dcffbc27a.png)
+<img src="https://user-images.githubusercontent.com/48480825/193970923-ab6e3b34-52a8-4943-8e96-1b5dcffbc27a.png" width="300" height="300">
 
 
 #### 4-4 hashtaglist category만 리스트화
 ```
 /api/v1/index?servId=1&entSize=1
 ```
-![image](https://user-images.githubusercontent.com/48480825/193969698-025f456e-7a17-4b27-994d-c3bf897a7424.png)
+<img src="https://user-images.githubusercontent.com/48480825/193969698-025f456e-7a17-4b27-994d-c3bf897a7424.png" width="900" height="300">
