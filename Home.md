@@ -246,6 +246,7 @@ FE 개발 과정에서 변경된 사항을 기록합니다.
 ![image](https://user-images.githubusercontent.com/77955993/192981883-80f31084-a9fe-4f88-89c2-d7501a07f2d3.png)
 #### 1-3.제품을 6개씩 로드
 기존에 모든 상품이 한줄에 3개씩 로드되었으나, 이를 한줄에 3개씩 두줄로 총 6개만 나타나도록 수정하고 더보기 버튼을 통해 다음 제품들을 확일 할 수 있습니다.
+
 ![image](https://user-images.githubusercontent.com/48480825/193972206-f337c88f-4756-4db9-8566-5c68f8dda8ad.png)
 
 
